@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Markov Melodies: Can a Matrix Write Music? · Cameron Kani</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <script defer src="https://umami.cameronkani.duckdns.org/script.js" data-website-id="b886b747-08a9-4c67-a4a9-9bee2e5946e7"></script>
+</head>
+<body>
+  <canvas id="field" aria-hidden="true"></canvas>
+
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="../index.html">ck<b>.</b></a>
+      <div>
+        <a href="../index.html">about</a>
+        <a class="blog" href="./">blog</a>
+      </div>
+    </nav>
+
+    <article class="post">
+      <p class="meta">december 18, 2026</p>
+      <h1>Markov Melodies: Can a Matrix Write Music?</h1>
+      <p class="deck">Shawn Li, Cameron Jiang, and I taught a matrix to guess the next note of 3,840 songs, and it worked better than we expected.</p>
+<p class="trylink"><b>Read the paper:</b> <a href="files/markov-melodies-paper.pdf">PDF</a> · <a href="#paper">on this page</a> · <a href="#listen">listen to a melody</a></p>
+<p>Pittsburgh is a great city, but the suburbs around it aren't bad either. Say 70% of people live in the city and 30% live in the suburbs. Every year, 15% of the people in the city move out to the suburbs, and 60% of the people in the suburbs move into the city. After 100 years, what does the split look like?</p>
+<figure class="post-fig"><img src="img/markov-melodies-fig1-city-suburbs.svg" alt="A cartoon city skyline with 70% of people and a row of suburban houses with 30%. An orange arrow from the city to the suburbs says 15% move out each year; a green arrow back says 60% move in each year. Dashed loops show 85% of the city and 40% of the suburbs staying put." loading="lazy"><figcaption class="figcap">Figure 1. Every year, 15% of the city moves out and 60% of the suburbs moves in. Everyone else stays put: 85% of the city and 40% of the suburbs.</figcaption></figure>
+<p>A Markov chain, a tool from linear algebra, can solve this. We put the moving rates into a probability matrix <i>M</i> (a Markov matrix) and the 70/30 split into a vector. Multiply the matrix by the vector, and you get next year's split. Multiply again, and you get the year after. Keep going, and you can predict as far into the future as you want.</p>
+<figure class="post-fig"><img src="img/markov-melodies-fig2-matrix-times-vector.svg" alt="The Markov matrix with columns from city and from suburbs: 0.85 and 0.15 in the city column, 0.60 and 0.40 in the suburbs column. It multiplies the vector 0.70, 0.30 to give 0.775, 0.225. Below, the arithmetic: 0.85 times 0.70 plus 0.60 times 0.30 equals 0.775, and 0.15 times 0.70 plus 0.40 times 0.30 equals 0.225." loading="lazy"><figcaption class="figcap">Figure 2. The moving rates go in the matrix <i>M</i>, and this year's split goes in the vector. One multiplication gives next year: 77.5% city, 22.5% suburbs.</figcaption></figure>
+<p>The answer: by about year 5, the split settles at 80% city and 20% suburbs, and it stays there. That's because 15% of 80 and 60% of 20 are both 12, so every year as many people leave the city as move in.</p>
+<figure class="post-fig"><img src="img/markov-melodies-fig3-settling.svg" alt="A line chart of the share of people in the city over 10 years: 70% at year 0, 77.5% at year 1, 79.4% at year 2, then flattening onto a dashed line at 80% by year 5." loading="lazy"><figcaption class="figcap">Figure 3. The city's share over 10 years. It climbs from 70% to 77.5% and 79.4%, then settles at 80% and stays there.</figcaption></figure>
+<h2 class="sec">Why it settles at 80/20</h2>
+<p>This is the part I think is a big deal, so here it is slowly.</p>
+<p><b>What "settled" means.</b> Call the split in year <i>k</i> the vector <b><i>x</i></b><sub><i>k</i></sub>, so <b><i>x</i></b><sub>0</sub> = (0.70, 0.30), and each year <b><i>x</i></b><sub><i>k</i>+1</sub> = <i>M</i><b><i>x</i></b><sub><i>k</i></sub>. The split stops changing when multiplying by <i>M</i> gives back the same vector. A probability vector <b><i>q</i></b> with <i>M</i><b><i>q</i></b> = <b><i>q</i></b> is called the <b>steady state</b>. Check it for 80/20:</p>
+<p class="eq">0.85 × 0.80 + 0.60 × 0.20 = 0.68 + 0.12 = 0.80<br>0.15 × 0.80 + 0.40 × 0.20 = 0.12 + 0.08 = 0.20</p>
+<p>Multiplying gives back exactly (0.80, 0.20). That's the "12 people leave, 12 people move in" balance from before, written as math.</p>
+<p><b>Why every start ends up there.</b> Look at how far the city is from 80% each year. It starts 10 points short (70%). After one year it's 2.5 points short (77.5%), then 0.625 points short (79.4%). The gap shrinks to a quarter of its size every year, and it never grows back. That's why figure 3 flattens out so fast.</p>
+<p>The start doesn't matter, either. If everyone began in the suburbs, the split would go 60/40, 75/25, 78.75/21.25, and land on 80/20 by about year 6.</p>
+<p>The same thing happens in our music model, just with 36 states instead of 2. Its steady state is the long-run share of each note, and the chain "forgets" which note it started on after about 6 notes. Section 6 of our paper works through this.</p>
+<p>This example is cool and all, but it's kind of boring. Then my teammate Cameron Jiang asked: "What if we could predict music melodies and chord progressions with this?" Shawn Li and I were on board right away, because it caught us by surprise. It's easy to see linear algebra at work on a math question like the one above. Applying it to a form of art was something we didn't think was possible.</p>
+<p>The idea is the same as Pittsburgh. Instead of the city and the suburbs, the states are notes and chords, 36 of them. Instead of the chance of moving to the suburbs, the matrix holds the chance of going from one note to the next.</p>
+<p>The worry hit while we were planning the matrix. Shawn and Cameron Jiang were talking about predicting the next note from only the previous one, and I asked: wouldn't we need more than one note to figure out the next? A quick search turned up a study finding that people need about 16 seconds of music to predict the next chord progression.<sup class="cite"><a id="cite-1" href="#ref-1">[1]</a></sup> To look back two or more notes, our matrix would no longer be 2D. It would need more dimensions, which sounded extremely complicated, and we had no idea how to build it. So Shawn suggested we try one note back and see if it worked, and save two notes back as an extension for later.</p>
+<p>It worked out great. We trained the chain on 3,840 short Irish melodies. Looking back only one note, in the long run it used each note almost exactly as often as the real music does: every note's share was within 0.2 percentage points of the real one. We were all really impressed and excited.</p>
+<p>That's the part that stuck with me. We think of matrices as a bunch of numbers, without feeling. Music feels like the opposite: artful, emotional, and human. Yet a plain matrix that only remembers one note matched how real songs use their notes. Given everything AI can do now, maybe we should have seen it coming.</p>
+<p>Below is our full paper, and a melody our chain wrote on its own.</p>
+<figure class="post-fig post-audio" id="listen"><audio controls preload="none" src="audio/markov-melodies-melody.mp3">Your browser can't play this audio. <a href="audio/markov-melodies-melody.mp3">Download the MP3.</a></audio><figcaption class="figcap">A 27-second melody our chain wrote. It starts on A and picks each next note or chord at random, using the chances in the matrix. Each note is a plain sine wave.</figcaption></figure>
+<p><i>This was our final project for 21-241 (Matrices and Linear Transformations) at Carnegie Mellon, by Shawn Li, Cameron Jiang, and me.</i></p>
+
+<h2 class="sec" id="paper">Our paper: Using Markov Matrices to Predict Songs</h2>
+<p class="paper-byline">Cameron Jiang, Shawn Li, Cameron Kani · 21-241, Section 4 · December 4, 2026 · <a href="files/markov-melodies-paper.pdf">PDF</a> (includes our full code)</p>
+
+<h3 class="subsec">1. Introduction</h3>
+<p>Our project started off with us wanting to do something with Markov matrices, because we thought it was really powerful that you could predict the end state of something far out into the future using simple matrices. We were interested in figuring out other applications for Markov chains, and Cameron Jiang was the one who found the application to music. We thought it would be really cool if we could predict songs, and eventually artificially create music, using Markov matrices and probability vectors.</p>
+<p>Our question was: given the previous note, can we predict the next one? If we could, then with enough data we could predict songs as a whole with high accuracy. The step after that would be creating our own music based off of the Markov chain we built.</p>
+<p>We took heavy inspiration from the PageRank project (Project 3)<sup class="cite"><a id="cite-2" href="#ref-2">[2]</a></sup> and tweaked it to apply it to music. Where PageRank had web pages as the states and links as the transitions, we have notes (and chords) as the states, and the transitions are going from one note to the next instead of following a link.</p>
+
+<h3 class="subsec">2. Background</h3>
+<p><b>Definition.</b> A probability vector is a vector with nonnegative entries that add up to 1.</p>
+<p><b>Definition.</b> A (square) Markov matrix has nonnegative entries that add up to 1 in every column.</p>
+<p>In our project, the Markov matrix holds the probabilities of switching from one note to the next. For example, it contains the chance for a C major chord to go to a D minor chord. This works for every combination of the 36 possible note states we use, so it is a 36 × 36 matrix. Multiplying the matrix by a probability vector gives the probability of each of the 36 states coming next.</p>
+<p>The Markov chain is <b><i>x</i></b><sub><i>k</i>+1</sub> = <i>M</i><b><i>x</i></b><sub><i>k</i></sub>, where <b><i>x</i></b><sub><i>k</i></sub> is the chance of each note at step <i>k</i>, and a step is moving from one note to the next.</p>
+<p>A <em>steady-state vector</em> <b><i>q</i></b> is a probability vector with <i>M</i><b><i>q</i></b> = <b><i>q</i></b>. In our context, this means that the list of chances doesn't change. Musically, <b><i>q</i></b> is the long-run chance of each note over a long melody.</p>
+<p><b>Definition.</b> A Markov matrix <i>M</i> is regular if some power <i>M</i><sup><i>k</i></sup> has all positive entries.</p>
+<p><b>Theorem</b> (Nov 16 lecture<sup class="cite"><a id="cite-6" href="#ref-6">[6]</a></sup>). If <i>M</i> is regular, then there is a unique steady-state vector <b><i>q</i></b>, and every Markov chain <b><i>x</i></b><sub>0</sub>, <b><i>x</i></b><sub>1</sub> = <i>M</i><b><i>x</i></b><sub>0</sub>, <b><i>x</i></b><sub>2</sub> = <i>M</i><b><i>x</i></b><sub>1</sub>, … eventually converges to it.</p>
+<p>Our code builds a matrix <i>A</i> with rows that add up to 1 (row <i>i</i> = from state <i>i</i>) instead of columns. To match the class convention, we take its transpose <i>M</i> = <i>A</i><sup>T</sup>, so the chain is <b><i>x</i></b><sub><i>k</i>+1</sub> = <i>M</i><b><i>x</i></b><sub><i>k</i></sub>.</p>
+
+<h3 class="subsec">3. Building the Chain</h3>
+<p>We got our music from a Kaggle dataset named <em>ABC Notation Music for RNN</em>, curated by juansebm.<sup class="cite"><a id="cite-5" href="#ref-5">[5]</a></sup> The dataset is mostly composed of short Irish melodies (3,840 tunes), which total 403,665 notes and chords (about 7% of all states are chords). These give 399,825 transitions, since we never pair the last note of one song with the first note of the next. Only 33 of the 36 states appear: E♭ minor, G♯ minor and B♭ minor never show up.</p>
+<p><b>Pipeline</b></p>
+<ol class="plain">
+<li>The first thing we did was find a large collection of songs written in ABC notation. We used the open data website called Kaggle to find this collection, and download it as a single text file.
+<ol class="plain" type="a"><li>Definition: ABC notation is a plain text format for writing music. Each note is a letter (A–G), with symbols for sharps (<code>^</code>), flats (<code>_</code>), and naturals (<code>=</code>). Each song starts with header lines such as <code>X:</code> (song number) and <code>K:</code> (key), followed by the melody itself.<sup class="cite"><a id="cite-3" href="#ref-3">[3]</a></sup><sup class="cite"><a id="cite-4" href="#ref-4">[4]</a></sup></li></ol></li>
+<li>Our first function reads the ABC text file and splits it into individual songs, starting a new song at every <code>X:</code> line. For each song, it records the key from the <code>K:</code> line and collects the melody lines that follow.</li>
+<li>We now have strings of songs. Before reading notes, however, we clean each melody
+<ol class="plain" type="a"><li>Definition: Cleaning a melody means we remove grace notes and ornament markings (e.g. a trill), and skip metadata such as tempo or meter changes, so their letters aren't mistaken for notes.</li></ol></li>
+<li>Next, we convert every note into our own note mapping (covering 12 notes, 12 major chords, and 12 minor chords).
+<ol class="plain" type="a"><li>We ignore octaves, so a high C and a low C are considered the same. In addition, we also treat flats and sharps that sound the same as the same (e.g. B♭ = A♯ because they are technically the same note).</li>
+<li>Chords come from two places in ABC: chord names written in quotes above the melody (e.g. <code>"G7"</code>), and notes stacked in brackets (e.g. <code>[CEG]</code>). For stacked notes, we check whether they form a major or minor triad. If they don't, we keep them as separate notes (because we want to limit our matrix to 36x36)</li>
+<li>Chords that aren't plain major or minor (like 7ths) are counted as major.</li>
+<li>Note: While more chords exist, we chose to use these because they are the most popular and a 36 × 36 matrix is big enough for our project (no need to make it much larger).</li></ol></li>
+<li>As a result, we have each song as a list of notes and chords, which we label 0–35 (36 total labels).</li>
+<li>Next, we implement a tuple function that pairs each note with the note right after it, throughout each song. The idea behind this is to eventually use the previous note to predict the next one (hence we split the song's information into consecutive note pairs).
+<ol class="plain" type="a"><li>Limitation: We only use one previous note to predict the next one. Using more notes of history would make each state a group of notes instead of a single note (with two notes of history, 36<sup>2</sup> = 1,296 states), which makes the matrix much larger and mostly empty. This is something we'd look into if we had extra time. Similarly, listeners use up to 16 seconds of music to predict what comes next,<sup class="cite"><a id="cite-1b" href="#ref-1">[1]</a></sup> and we thought it would be really cool if we could make something that could do this with far less information than a human would need.</li></ol></li>
+<li>Now we have a 36 × 36 matrix, where the entry in row <i>i</i>, column <i>j</i> is the number of times note <i>i</i> was followed by note <i>j</i>.
+<ol class="plain" type="a"><li>Note: Keep in mind, with a single song, the data in our frequency table wouldn't be enough to predict future notes. This is why, we use hundreds of songs to get us statistically meaningful data.</li></ol></li>
+<li>We turn the counts into probabilities by dividing each row by its total. Consequently, each row adds up to 1. We call this matrix <i>A</i>, and use <i>M</i> = <i>A</i><sup>T</sup>.
+<ol class="plain" type="a"><li>Conclusion: Thus, we can predict the next note given the previous one.</li></ol></li>
+<li>Some states never appear in the songs, so their rows stay all zeros.
+<ol class="plain" type="a"><li>Note: A row of zeros isn't a probability vector, so the matrix isn't quite a Markov matrix. To fix this, we give each of those states a self-loop: we put a 1 on the diagonal, so the state goes to itself with probability 1. However, once the chain reaches one of these notes it's stuck playing that one forever. We didn't want to delete those notes, because if we expanded our dataset, they might then populate. For the short term, however, we wanted a workaround so that our model would still work.</li>
+<li>Limitations: no rhythm gets tracked, and octaves get merged together, so songs in different keys are mixed together.</li></ol></li>
+<li>Next, we randomly generate a melody based off of the probabilities in the matrix. Starting from one note, we pick the next using the matrix. This process artificially creates a new melody in the style of the original song.</li>
+<li>Finally, we take the result of step 10 and turn it into audio: each note (or each of the three notes of a chord) becomes a sine wave, and the sounds are joined into one clip.</li>
+</ol>
+<p><b>Early Sketches</b></p>
+<figure class="post-fig"><img src="img/markov-melodies-fig4-early-pipeline.png" alt="A hand-drawn sketch of the full pipeline, from music files to a matrix to a generated melody." loading="lazy"><figcaption class="figcap">Figure 4. Our early sketch of the full pipeline (at this stage we planned to use MIDI files; we later switched to ABC notation).</figcaption></figure>
+<figure class="post-fig"><img src="img/markov-melodies-fig5-early-indexing.png" alt="A hand-drawn sketch of a small Markov matrix with rows and columns labeled by notes, how to index into it, and a planned numbering of the 36 states." loading="lazy"><figcaption class="figcap">Figure 5. Our early sketch of a mini Markov matrix, how we index into it, and a planned 36-state index scheme.</figcaption></figure>
+<p><b>Pseudocode</b></p>
+<pre class="code mm-wrap">Main flow
+1  songs ← split the ABC file at each X: line; read each song's key from K:
+2  for each song, turn its notes and chords into states 0–35
+3  pairs ← every (state, next state) inside each song
+4  C[i][j] ← number of pairs (i, j); divide each nonzero row of C by its sum
+5  give each all-zero row a 1 on the diagonal (self-loop)
+6  walk: from a start state, pick each next state at random using its row; play it as sine waves</pre>
+
+<h3 class="subsec">4. A Worked Example</h3>
+<p>Take the tune C D E C D C. Pairing each note with the next gives</p>
+<p class="eq">(C, D), (D, E), (E, C), (C, D), (D, C),</p>
+<p>so the pair frequencies are CD: 2, DE: 1, EC: 1, DC: 1. Putting each pair in its row (from) and column (to) gives the count matrix, and dividing each row by its total gives the probabilities:</p>
+<div class="mm-pair">
+<table class="mm"><thead><tr><th></th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><th>C</th><td>0</td><td>2</td><td>0</td></tr><tr><th>D</th><td>1</td><td>0</td><td>1</td></tr><tr><th>E</th><td>1</td><td>0</td><td>0</td></tr></tbody></table>
+<span class="mm-arrow">⟶</span>
+<table class="mm"><thead><tr><th></th><th>C</th><th>D</th><th>E</th></tr></thead><tbody><tr><th>C</th><td>0</td><td>1</td><td>0</td></tr><tr><th>D</th><td>½</td><td>0</td><td>½</td></tr><tr><th>E</th><td>1</td><td>0</td><td>0</td></tr></tbody></table>
+</div>
+<p>After C, the next note is always D. After D, the next note is C or E, each half the time. After E, the next note is always C.</p>
+<p>Transposing so that the columns add up to 1 gives</p>
+<pre class="code mm-math">    ⎡ 0  ½  1 ⎤          ⎡ 0 ⎤                      ⎡ ½ ⎤
+M = ⎢ 1  0  0 ⎥ ,   x₀ = ⎢ 1 ⎥ (on D),   x₁ = Mx₀ = ⎢ 0 ⎥ .
+    ⎣ 0  ½  0 ⎦          ⎣ 0 ⎦                      ⎣ ½ ⎦</pre>
+<p>That is the probabilities of each note after a D is played.</p>
+
+<h3 class="subsec">5. Results</h3>
+<p>We ran our code on the full dataset: 3,840 tunes, 403,665 notes and chords, and 399,825 pairs. 33 of the 36 states appear; E♭ minor, G♯ minor and B♭ minor never do.</p>
+<div class="table-wrap"><table class="mm mm-wide"><thead><tr><th>On</th><th>Most likely next states</th></tr></thead><tbody>
+<tr><th>D</th><td>E (21%), B (14%), D (14%)</td></tr>
+<tr><th>A</th><td>G (22%), B (21%), F♯ (14%)</td></tr>
+<tr><th>G</th><td>A (21%), F♯ (20%), G (14%)</td></tr>
+<tr><th>G major</th><td>G (38%), B (30%), D (25%)</td></tr></tbody></table></div>
+<p>Between single notes (octaves merged), 11% of moves repeat the same note, 53% are small steps of 1–2 semitones, and 37% are leaps of 3 or more semitones. Overall, 9% of all transitions are a state followed by itself. After a G major chord, the next state is one of its notes (G, B or D) 92% of the time; after D major, it is D, F♯ or A 86% of the time.</p>
+<p>The biggest category is small steps. After a single note, we're not that accurate: the most likely next note only has about a 21% chance. But after a chord, the next state is one of the chord's own notes up to 92% of the time.</p>
+<figure class="post-fig"><img src="img/markov-melodies-fig6-steady-state.png" alt="A bar chart of the long-run probability of each of the 36 states. The tallest bars are A, D, G, E, B and F sharp; C and C sharp are much lower, and most chords are near zero." loading="lazy"><figcaption class="figcap">Figure 6. Long-run (steady-state) probability of each state.</figcaption></figure>
+<p>The steady state shows that the overall key is the D major and G major set of notes: A, D, G, E, B and F♯ have the largest long-run chances, while C and C♯ are much lower. It also matches how often each note actually appears in the data (within 0.002).</p>
+<figure class="post-fig"><img src="img/markov-melodies-fig7-transition-heatmap.png" alt="A 36 by 36 heatmap of the transition matrix, with columns for the state you are on and rows for the next state. Most cells are dark; the bright cells sit among the single notes and between each chord and its own notes." loading="lazy"><figcaption class="figcap">Figure 7. The transition matrix <i>M</i> (column = from, row = to).</figcaption></figure>
+
+<h3 class="subsec">6. Extension</h3>
+<p>We found the steady state <b><i>q</i></b> and measured how fast the chain reaches it. The vector converges because (using the Nov 16 lecture<sup class="cite"><a id="cite-6b" href="#ref-6">[6]</a></sup>) we can write <b><i>x</i></b><sub>0</sub> as a linear combination of eigenvectors of <i>M</i>. If <i>M</i><b><i>v</i></b> = λ<b><i>v</i></b>, then <i>M</i><sup><i>k</i></sup><b><i>v</i></b> = λ<sup><i>k</i></sup><b><i>v</i></b>, so</p>
+<p class="eq"><i>M</i><sup><i>k</i></sup><b><i>x</i></b><sub>0</sub> = <i>c</i><sub>1</sub><b><i>q</i></b> + <i>c</i><sub>2</sub>λ<sub>2</sub><sup><i>k</i></sup><b><i>v</i></b><sub>2</sub> + ⋯</p>
+<p>Every term with |λ| &lt; 1 shrinks to zero as <i>k</i> → ∞, so |λ<sub>2</sub>|, the largest eigenvalue size below 1, sets the speed. On our data:</p>
+<ul class="plain"><li>Starting from A (<b><i>x</i></b><sub>0</sub> = <b><i>e</i></b><sub>A</sub>), <b><i>x</i></b><sub><i>k</i></sub> = <i>M</i><sup><i>k</i></sup><b><i>x</i></b><sub>0</sub> is within 0.001 of <b><i>q</i></b> after 6 steps.</li>
+<li>|λ<sub>2</sub>| ≈ 0.29, and 0.29<sup>6</sup> ≈ 0.0006, which matches how fast the error drops.</li></ul>
+<p>Note that four eigenvalues equal 1 (one for the main chain and one for each of the three self-loop states), so <i>M</i> isn't regular and the steady state isn't unique. Those three states can't be reached from the other 33, though, so starting from any of the 33 states that appear gives the same <b><i>q</i></b> (differences around 10<sup>−16</sup>).</p>
+<p>When checking against the data, <b><i>q</i></b> matches the real note frequencies to within 0.002. The biggest entries are A, D, G, E, B and F♯, which is the note set of D major / G major. This matters because the chain forgets its starting note after about 6 notes, and in the long run it uses notes in the same proportions as the real music.</p>
+
+<h3 class="subsec">7. What We Learned</h3>
+<p>When we think of linear algebra and matrices, we think of a bunch of numbers, of math. But here we see them able to predict and possibly even create music, which we view as more of an artful and emotional human experience, whereas numbers come with the connotation of lack of feeling and lack of dimension. Here we see that they are capable of producing this high-dimensional medium in an accurate way, and we think that's very impressive. It is probably something we should already have known, given all the stuff with AI nowadays.</p>
+<p>We learned that Markov matrices can be used and applied in very interesting settings. In class we covered how they can be used to make predictions, along with steady states, but the prediction part finally clicked when doing this project.</p>
+<p>What surprised us was how well we were able to reproduce the music by only going back one note, when the research says people use up to 16 seconds of music.<sup class="cite"><a id="cite-1c" href="#ref-1">[1]</a></sup> It was a lot more accurate than we thought.</p>
+<p>We were also surprised at how big these matrices got so quickly. At one point we were planning on using 2 notes to predict the next, which would have resulted in 46,656 entries.</p>
+<p>We also came to understand Markov matrices better, and how they could predict a wide range of things. Two specific ideas stood out. First, a Markov matrix's columns have to be probability vectors, and the states that never appear in our data broke that, which is why we needed the self-loops. Second, being regular is what guarantees a single steady state that every chain converges to, and our self-loops break that.</p>
+<p><b>Future Work</b></p>
+<p>Right now we only look back one note, because a matrix only has rows and columns. If we added another axis, making a 3D array, we could look back two notes: two axes for the previous two notes and one for the next note (looking back three notes would need a fourth axis). To stay within linear algebra, we could instead make each state a pair of notes; that gives 36<sup>2</sup> = 1,296 states, but it is still an ordinary Markov matrix, so everything in our Background still applies.</p>
+<p>Other future topics to explore are whether the Markov matrices for music are different for different music genres, and how encoding other information, such as time or key signatures, in higher-dimensional matrices could be interesting.</p>
+
+<h2 class="sec">References</h2>
+<p class="ref" id="ref-1"><span class="refnum">[1]</span> Ralls, E. "Your brain needs 16 seconds of music to predict what comes next." <i>Earth.com</i> (February 24, 2026). <a href="https://www.earth.com/science/your-brain-needs-16-seconds-of-music-to-predict-what-comes-next/">earth.com</a> <a class="back" href="#cite-1" aria-label="back to text">↩</a></p>
+<p class="ref" id="ref-2"><span class="refnum">[2]</span> 21-241 Final Project handout, Section 6.3, "Project 3: Markov Chains and PageRank." Carnegie Mellon University (Fall 2026). <a class="back" href="#cite-2" aria-label="back to text">↩</a></p>
+<p class="ref" id="ref-3"><span class="refnum">[3]</span> Benini, D. "ABC notation, the basics." <i>Nota ABC</i> (2025). <a href="https://notabc.app/abc/basics/">notabc.app</a> <a class="back" href="#cite-3" aria-label="back to text">↩</a></p>
+<p class="ref" id="ref-4"><span class="refnum">[4]</span> Walshaw, C. "The abc music standard 2.1." (December 2011). <a href="https://abcnotation.com/wiki/abc:standard:v2.1">abcnotation.com</a> <a class="back" href="#cite-4" aria-label="back to text">↩</a></p>
+<p class="ref" id="ref-5"><span class="refnum">[5]</span> juansebm. "ABC Notation Music for RNN." Kaggle dataset (license not stated). <a href="https://www.kaggle.com/datasets/juansebm/abc-notation-music-for-rnn">kaggle.com</a> <a class="back" href="#cite-5" aria-label="back to text">↩</a></p>
+<p class="ref" id="ref-6"><span class="refnum">[6]</span> 21-241 lecture notes, "Markov Chains." Carnegie Mellon University (November 16, 2026). <a class="back" href="#cite-6" aria-label="back to text">↩</a></p>
+      <p class="end">— cameron · <a href="./">all posts</a></p>
+    </article>
+  </div>
+
+  <script src="../main.js"></script>
+</body>
+</html>

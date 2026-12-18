@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-family="Inter, Helvetica, Arial, sans-serif">
+  <rect width="640" height="330" fill="#ffffff"/>
+  <defs>
+    <marker id="ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d9622b"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#12946b"/></marker>
+    <marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#62667f"/></marker>
+  </defs>
+
+  <!-- ground -->
+  <line x1="40" y1="240" x2="250" y2="240" stroke="#1b1c29" stroke-width="2"/>
+  <line x1="400" y1="240" x2="610" y2="240" stroke="#1b1c29" stroke-width="2"/>
+
+  <!-- city skyline -->
+  <g fill="#6a4bd6" fill-opacity="0.18" stroke="#6a4bd6" stroke-width="2">
+    <rect x="60" y="150" width="34" height="90"/>
+    <rect x="98" y="110" width="40" height="130"/>
+    <rect x="142" y="130" width="30" height="110"/>
+    <rect x="176" y="95" width="36" height="145"/>
+    <rect x="216" y="160" width="26" height="80"/>
+  </g>
+  <line x1="194" y1="95" x2="194" y2="78" stroke="#6a4bd6" stroke-width="2"/>
+  <g fill="#6a4bd6">
+    <rect x="106" y="122" width="7" height="7"/><rect x="122" y="122" width="7" height="7"/>
+    <rect x="106" y="142" width="7" height="7"/><rect x="122" y="142" width="7" height="7"/>
+    <rect x="106" y="162" width="7" height="7"/><rect x="122" y="162" width="7" height="7"/>
+    <rect x="184" y="108" width="7" height="7"/><rect x="198" y="108" width="7" height="7"/>
+    <rect x="184" y="128" width="7" height="7"/><rect x="198" y="128" width="7" height="7"/>
+    <rect x="184" y="148" width="7" height="7"/><rect x="198" y="148" width="7" height="7"/>
+    <rect x="68" y="162" width="6" height="6"/><rect x="80" y="162" width="6" height="6"/>
+    <rect x="150" y="142" width="6" height="6"/><rect x="160" y="142" width="6" height="6"/>
+  </g>
+  <text x="150" y="268" text-anchor="middle" font-size="17" font-weight="600" fill="#1b1c29">City</text>
+  <text x="150" y="292" text-anchor="middle" font-size="15" fill="#62667f">70% of people</text>
+
+  <!-- suburbs houses -->
+  <g fill="#12946b" fill-opacity="0.18" stroke="#12946b" stroke-width="2" stroke-linejoin="round">
+    <path d="M420,240 v-40 l25,-24 l25,24 v40 z"/>
+    <path d="M485,240 v-34 l22,-20 l22,20 v34 z"/>
+    <path d="M545,240 v-42 l26,-25 l26,25 v42 z"/>
+  </g>
+  <g fill="#12946b">
+    <rect x="439" y="218" width="12" height="22"/><rect x="501" y="222" width="11" height="18"/><rect x="565" y="216" width="12" height="24"/>
+  </g>
+  <g fill="#12946b" fill-opacity="0.5"><circle cx="532" cy="222" r="10"/><circle cx="407" cy="226" r="8"/></g>
+  <text x="505" y="268" text-anchor="middle" font-size="17" font-weight="600" fill="#1b1c29">Suburbs</text>
+  <text x="505" y="292" text-anchor="middle" font-size="15" fill="#62667f">30% of people</text>
+
+  <!-- moving arrows -->
+  <path d="M250,110 C300,60 350,60 400,110" fill="none" stroke="#d9622b" stroke-width="3" marker-end="url(#ap)"/>
+  <text x="325" y="56" text-anchor="middle" font-size="15" font-weight="600" fill="#d9622b">15% move out each year</text>
+  <path d="M400,200 C350,160 300,160 255,200" fill="none" stroke="#12946b" stroke-width="3" marker-end="url(#ag)"/>
+  <text x="327" y="155" text-anchor="middle" font-size="15" font-weight="600" fill="#12946b">60% move in each year</text>
+
+  <!-- stay loops -->
+  <path d="M120,72 C100,30 160,20 160,62" fill="none" stroke="#62667f" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#am)"/>
+  <text x="58" y="36" font-size="13" fill="#62667f">85% stay</text>
+  <path d="M480,170 C470,128 530,120 528,160" fill="none" stroke="#62667f" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#am)"/>
+  <text x="540" y="130" font-size="13" fill="#62667f">40% stay</text>
+</svg>
