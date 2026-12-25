@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reading · Cameron Kani</title>
+<meta name="description" content="Every book Cameron Kani has logged: the total words read, and a quote from each.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#000}
+#wall{position:relative;height:100%;height:100dvh;min-height:480px;overflow:hidden;overflow:clip;background:#000;color:#fff;font-family:"EB Garamond",Garamond,Georgia,serif}
+#total{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;pointer-events:none}
+#total h1{margin:0;font-weight:500;font-size:clamp(54px,11.5vw,168px);line-height:.95;letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+#total p{margin:.5em 0 0;font-size:clamp(16px,1.6vw,21px);color:#b5b5b5}
+.q{position:absolute;left:0;top:0;width:max-content;padding:8px;border:0;background:none;color:#fff;font:inherit;line-height:1.25;text-align:left;cursor:pointer;opacity:var(--o);visibility:hidden;transition:opacity .25s;-webkit-tap-highlight-color:transparent}
+.q.on{visibility:visible}
+.q:hover,.q:focus-visible,.q.open{opacity:1}
+.q:focus-visible{outline:1px solid #fff}
+.q .t{display:block;font-style:italic;text-wrap:balance}
+.q .d{display:none;margin-top:8px;font-size:15px;line-height:1.4;color:#c4c4c4}
+.q.open .d{display:block}
+.q.open{z-index:2;background:#000}
+.q cite{color:#fff}
+/* Reduced motion: every quote, standing still, under the number */
+#wall.still{height:auto;min-height:100%;overflow:visible;display:flex;flex-wrap:wrap;gap:28px 40px;justify-content:center;align-items:flex-start;padding:0 20px 60px}
+.still #total{position:static;transform:none;width:100%;padding:18vh 0 12vh}
+.still .q{position:static;opacity:var(--o);visibility:visible;transition:none}
+/* same nav as the rest of the site, floating over the wall */
+nav{position:absolute;inset:0 0 auto;z-index:3;display:flex;justify-content:space-between;max-width:780px;margin:0 auto;padding:28px 24px 14px;font:13px/1.75 "JetBrains Mono",ui-monospace,Menlo,monospace}
+nav a{margin-left:22px;color:#8b8b8b;text-decoration:none}
+nav a:hover,nav a[aria-current],nav .logo{color:#fff}
+nav .logo{margin:0}
+@media (max-width:640px){nav a{margin-left:14px}}
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.7s}}
+</style>
+<script defer src="https://umami.cameronkani.duckdns.org/script.js" data-website-id="b886b747-08a9-4c67-a4a9-9bee2e5946e7"></script>
+</head>
+<body>
+<nav id="nav">
+  <a class="logo" href="index.html">ck<b style="font-weight:400">.</b></a>
+  <div>
+    <a href="index.html">about</a>
+    <a href="blog/">blog</a>
+    <a href="reading.html" aria-current="page">reading</a>
+  </div>
+</nav>
+<main id="wall"><div id="total"><h1></h1><p>words read, more or less</p></div></main>
+<script>
+{
+// One row per book: [quote, title, author, date read, words]. Add a book by adding a row; the total updates itself.
+// Where each word count comes from is recorded in starbase, personal/reading-wall/CLAUDE.md.
+const BOOKS = [
+["In probably the first law of its kind anywhere in the world, Genghis Khan decreed complete and total religious freedom for everyone.","Genghis Khan and the Making of the Modern World","Jack Weatherford","June 2022",129000],
+["It was a pleasure to burn.","Fahrenheit 451","Ray Bradbury","July 2022",46118],
+["Sing to me of the man, Muse, the man of twists and turns…","The Odyssey","Homer, translated by Robert Fagles","September 2022",120000],
+["…it is a tale told by an idiot, full of sound and fury, signifying nothing.","Macbeth","William Shakespeare","November 2022",18088],
+["I lost an arm on my last trip home.","Kindred","Octavia E. Butler","January 2023",96452],
+["The End begins before you are ever aware of it.","Severance","Ling Ma","March 2023",89000],
+["Each of us is more than the worst thing we’ve ever done.","Just Mercy","Bryan Stevenson","June 2023",101000],
+["He has put a knife on the things that held us together and we have fallen apart.","Things Fall Apart","Chinua Achebe","July 2023",50380],
+["Things started to fall apart at home when my brother, Jaja, did not go to communion…","Purple Hibiscus","Chimamanda Ngozi Adichie","August 2023",83197],
+["I do love nothing in the world so well as you: is not that strange?","Much Ado About Nothing","William Shakespeare","October 2023",22500],
+["Let it matter what we call a thing.","Look","Solmaz Sharif","January 2024",9000],
+["If a body is what you want, then here is bone and gristle and flesh.","Here, Bullet","Brian Turner","February 2024",8000],
+["Everything was beautiful, and nothing hurt.","Slaughterhouse-Five","Kurt Vonnegut","March 2024",49459],
+["You have seen how a man was made a slave; you shall see how a slave was made a man.","Narrative of the Life of Frederick Douglass","Frederick Douglass","June 2024",40783],
+["Even in death the boys were trouble.","The Nickel Boys","Colson Whitehead","July 2024",57946],
+["But this too is true: stories can save us.","The Things They Carried","Tim O’Brien","October 2024",63105],
+["A dragon without its rider is a tragedy. A rider without their dragon is dead.","Fourth Wing","Rebecca Yarros","December 2024",185064],
+["So we beat on, boats against the current, borne back ceaselessly into the past.","The Great Gatsby","F. Scott Fitzgerald","February 2025",47000],
+["Remember it’s only the body that’s fragile. You are unbreakable.","Iron Flame","Rebecca Yarros","February 2025",244000],
+["Nolite te bastardes carborundorum.","The Handmaid’s Tale","Margaret Atwood","March 2025",90240],
+["I am yours and you are mine, and there’s no law or rule in this world or the next that will change that.","Onyx Storm","Rebecca Yarros","April 2025",206000],
+["The world only spins forward. We will be citizens. The time has come.","Angels in America","Tony Kushner","May 2025",60000],
+["Cancer wreaks havoc in almost every part of the human body.","One Renegade Cell","Robert A. Weinberg","June 2025",50000],
+["It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.","Pride and Prejudice","Jane Austen","August 2025",121595],
+["To be, or not to be: that is the question.","Hamlet","William Shakespeare","December 2025",32020],
+["If you surrendered to the air, you could ride it.","Song of Solomon","Toni Morrison","February 2026",115793],
+["I’m dead, Makina said to herself…","Signs Preceding the End of the World","Yuri Herrera, translated by Lisa Dillman","March 2026",22000],
+["We rarely think about chips, yet they’ve created the modern world.","Chip War","Chris Miller","June 2026",114000],
+["Everything is a game if you’re smart enough to see the board.","Threshing Day","Rebecca Yarros","October 2026",55000],
+];
+
+const wall = document.getElementById('wall'), total = document.getElementById('total');
+const sum = BOOKS.reduce((n, b) => n + b[4], 0);
+total.querySelector('h1').textContent = sum.toLocaleString('en-US');
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const rand = (a, b) => a + Math.random() * (b - a);
+const quotes = BOOKS.map(([text, title, author, date]) => {
+  const b = el('button', 'q'), d = el('span', 'd'), depth = Math.random();
+  b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+  d.append(el('cite', '', title), el('br'), author, el('br'), 'Read ' + date);
+  b.append(el('span', 't', '“' + text + '”'), d);
+  b.style.setProperty('--o', (.72 + depth * .28).toFixed(2));
+  wall.append(b);
+  const q = { b, depth, long: text.length, x: 0, y: 0, w: 0, h: 0, dir: 1, speed: 0, hover: false };
+  b.onclick = e => { e.stopPropagation(); toggle(q === openQ ? null : q); };
+  b.onpointerenter = e => { if (e.pointerType === 'mouse') q.hover = true; };
+  b.onpointerleave = () => q.hover = false;
+  return q;
+});
+// Deal the quotes like a shuffled deck: each one crosses once before any comes back.
+const deck = [...quotes];
+for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+
+let W, H, top1, bot0, top0 = 6, live = [], openQ = null, side = 1, half = 0;
+const GAP = 18, still = matchMedia('(prefers-reduced-motion: reduce)');
+const AT_ONCE = () => W < 600 ? 2 : 3;
+const size = q => { q.w = q.b.offsetWidth; q.h = q.b.offsetHeight; };
+const draw = q => q.b.style.transform = `translate(${q.x.toFixed(2)}px,${q.y.toFixed(2)}px)`;
+
+function toggle(q) {
+  if (openQ) { openQ.b.classList.remove('open'); openQ.b.setAttribute('aria-expanded', 'false'); size(openQ); }
+  openQ = q;
+  if (!q) return;
+  q.b.classList.add('open'); q.b.setAttribute('aria-expanded', 'true'); size(q);
+  if (still.matches) return;
+  // Bring the whole card into view and keep it off the number
+  q.x = Math.max(8, Math.min(W - q.w - 8, q.x));
+  q.y = q.y < H / 2 ? Math.max(top0, Math.min(top1 - q.h, q.y)) : Math.max(bot0, Math.min(H - q.h - 4, q.y));
+  draw(q);
+}
+const close = () => { if (openQ) { openQ.b.blur(); toggle(null); } };
+document.addEventListener('click', close);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+function measure() {
+  W = wall.clientWidth; H = wall.clientHeight;
+  top0 = document.getElementById('nav').offsetHeight;
+  top1 = (H - total.offsetHeight) / 2 - 10; bot0 = H - top1;
+  const s = W < 600 ? .9 : 1;
+  for (const q of quotes) {
+    q.b.style.fontSize = Math.round((20 + q.depth * 8) * s) + 'px';
+    q.b.style.maxWidth = Math.min(W - 48, (q.long > 70 ? 440 : 340) * s) + 'px';
+    size(q);
+  }
+}
+// Send the next quote in from one edge. progress > 0 starts it partway across (used on load).
+function send(progress) {
+  const q = deck.find(d => !live.includes(d));
+  half = 1 - half;
+  for (let i = 0; i < 60; i++) {
+    const up = (i < 30) === (half === 1), lo = up ? top0 : bot0, hi = (up ? top1 : H - 6) - q.h;
+    const y = rand(lo, Math.max(lo, hi));
+    if (live.some(o => y < o.y + o.h + GAP && o.y < y + q.h + GAP)) continue; // someone is already on this row
+    side = -side;
+    q.y = y; q.dir = side; q.speed = (W < 600 ? 38 : 58) + rand(0, 16);
+    const run = W + q.w; q.x = side > 0 ? -q.w + run * progress : W - run * progress;
+    deck.splice(deck.indexOf(q), 1); deck.push(q);
+    live.push(q); draw(q); q.b.classList.add('on');
+    return;
+  }
+}
+let last = 0, next = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (still.matches || !W) return;
+  live = live.filter(q => {
+    if (q !== openQ && !q.hover && !q.b.matches(':focus-visible')) { q.x += q.dir * q.speed * dt; draw(q); }
+    const gone = q.dir > 0 ? q.x > W : q.x < -q.w;
+    if (gone) { q.b.classList.remove('on'); q.hover = false; }
+    return !gone;
+  });
+  if (live.length < AT_ONCE() && now > next) { send(0); next = now + 1200; }
+}
+function layout() {
+  toggle(null);
+  wall.classList.toggle('still', still.matches);
+  measure();
+  live = [];
+  for (const q of quotes) { q.b.classList.remove('on'); q.b.style.transform = ''; }
+  if (!still.matches) for (let i = 0, n = AT_ONCE(); i < n; i++) send(.62 - i * .2);
+}
+let size0 = '';
+const ro = new ResizeObserver(() => { const s = wall.clientWidth + 'x' + (still.matches ? 0 : wall.clientHeight); if (s !== size0) { size0 = s; layout(); } });
+ro.observe(wall);
+still.addEventListener('change', layout);
+document.fonts.ready.then(layout);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

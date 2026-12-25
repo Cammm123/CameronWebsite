@@ -37,6 +37,7 @@
     "things_i_like.txt": { type: "doc", title: "things i like", items: LIKES },
     "hot_takes.txt": { type: "doc", title: "hot takes", items: TAKES },
     "blog": dir({}),
+    "reading": { type: "post", href: "reading.html" },
     "riddle": { type: "watch" },
     "github": { type: "url", href: "https://github.com/Cammm123" },
     "linkedin": { type: "url", href: "https://www.linkedin.com/in/cameron-kani-134b69372" },
